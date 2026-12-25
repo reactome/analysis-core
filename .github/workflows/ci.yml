@@ -41,6 +41,9 @@ jobs:
     # reactome/WebsiteAngular) and none is resolved from a repository.
     test:
         runs-on: ubuntu-latest
+        # It runs a pull request's code: no id-token, only the checkout.
+        permissions:
+            contents: read
         env:
             REACTOME_PARENT_COMMIT: d93ad5a417724647f04810b476f6c2705a0e3aec
             GRAPH_CORE_COMMIT: 62aef35d7a89403b8a8800dc004d8de62f847aee

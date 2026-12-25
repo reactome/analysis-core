@@ -27,6 +27,8 @@ import static org.reactome.server.analysis.core.fixture.FixtureBuilder.reaction;
  *
  * <p>{@code src/test/fixtures/analysis-74e3ffe.bin} is this fixture as analysis-core {@code 74e3ffe} writes it: this
  * class and {@link FixtureBuilder}, compiled against that commit's classes, run with the file's path as argument.
+ * {@code analysis-74e3ffe-round-trip.bin} beside it is that file read and written back by the same commit
+ * ({@code data.CompatibilityRoundTrip}).
  */
 public final class CompatibilityFixture {
 

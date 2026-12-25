@@ -154,7 +154,7 @@ public class HierarchiesData {
         for (int i = size - 2; i >= 0; i--) {
             double right = list.get(i + 1).getFDR();
             double pValue = list.get(i).getPValue();
-            double left = pValue * (size / (i + 1));
+            double left = pValue * ((double) size / (i + 1));
             double fdr = Math.min(left, right);
             list.get(i).setFdr(fdr);
         }

@@ -35,6 +35,37 @@ jobs:
                 while IFS= read -r LINT_MSG; do echo "::warning::${LINT_MSG}"; done < lint.log
                 exit 1
 
+    # The unit tests, including the analysis.bin compatibility test. The parent and graph-core this
+    # project names are -SNAPSHOTs, which a repository can republish under the same version, so they
+    # are built here from the commits that reproduce today's deployed analysis-core (spec 040 of
+    # reactome/WebsiteAngular) and none is resolved from a repository.
+    test:
+        runs-on: ubuntu-latest
+        env:
+            REACTOME_PARENT_COMMIT: d93ad5a417724647f04810b476f6c2705a0e3aec
+            GRAPH_CORE_COMMIT: 62aef35d7a89403b8a8800dc004d8de62f847aee
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Build the parent and graph-core, then run the tests
+              run: |
+                docker run --rm -v "$PWD":/src -w /src \
+                  -e REACTOME_PARENT_COMMIT -e GRAPH_CORE_COMMIT \
+                  maven:3.9.6-eclipse-temurin-11 bash -c '
+                  set -eu
+                  fetch() {
+                    mkdir -p "/deps/$1"
+                    curl -fsSL --retry 3 "https://codeload.github.com/reactome/$1/tar.gz/$2" \
+                      | tar -xz -C "/deps/$1" --strip-components=1
+                  }
+                  fetch reactome-parent "$REACTOME_PARENT_COMMIT"
+                  fetch graph-core "$GRAPH_CORE_COMMIT"
+                  A="-B -q --no-snapshot-updates -Daether.connector.http.retryHandler.count=6 -Daether.connector.http.retryHandler.interval=10000"
+                  mvn $A -f /deps/reactome-parent/boms/pom.xml install
+                  mvn $A -f /deps/reactome-parent/parents/reactome-parent/pom.xml install
+                  mvn $A -f /deps/graph-core/pom.xml install -Dmaven.test.skip=true -Dreactome.reactome-base.version=2.0.0
+                  mvn -B --no-snapshot-updates test'
+
     docker-build:
         runs-on: ubuntu-latest
         steps:
